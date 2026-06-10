@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SDG Quiz Game</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400|Orbitron:700,900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: radial-gradient(ellipse 80% 60% at 30% 20%, #191425 0%, #413164 65%, #181818 100%);
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Montserrat', Arial, sans-serif;
+            color: #e1eaff;
+        }
+        .navbar {
+            display: flex;
+            gap: 2em;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(90deg, #221a33 0%, #433573 99%);
+            box-shadow: 0 2px 16px #1c0f3889;
+            border-bottom: 2px solid #373564;
+            padding: 1.2em 1.5em;
+        }
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.1em;
+            padding: 0.5em 1.2em;
+            border-radius: 18px;
+            background: rgba(44, 160, 255, 0.13);
+            transition: color 0.18s, background 0.17s, transform 0.14s;
+        }
+        .navbar a:hover {
+            color: #ec1c24;
+            background: linear-gradient(97deg, #fa5252 15%, #fffad2 93%);
+            border-bottom: 2px solid #ec1c24;
+            transform: scale(1.07);
+        }
+        h1 {
+            text-align: center;
+            margin-top: 1.4em;
+            margin-bottom: 1em;
+            font-size: 2.2em;
+            font-family: 'Orbitron', 'Montserrat', Arial, sans-serif;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #53fff6 12%, #ec1c24 65%, #fa5252 98%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 3px 24px #ec1c2477;
+        }
+        .quiz-card {
+            max-width: 440px;
+            margin: 2.5em auto;
+            padding: 1.5em 2em;
+            border-radius: 1.35em;
+            background: linear-gradient(135deg, #282040 40%, #fa525216 90%);
+            box-shadow: 0 8px 48px #ec1c2438, 0 2px 24px #1fb4f935;
+            border: 2.2px solid #ec1c24bb;
+        }
+        .option-btn {
+            display: block;
+            margin: 1em 0;
+            padding: 1em 1.4em;
+            border-radius: 1em;
+            background: linear-gradient(93deg, #ec1c2432 8%, #fa5252 95%);
+            color: #fff;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 18px #ec1c2422;
+            transition: background 0.16s, box-shadow 0.17s, transform 0.16s;
+            position: relative;
+        }
+        .option-btn:hover, .option-btn:focus {
+            background: linear-gradient(98deg, #fa5252 20%, #ec1c24 90%);
+            transform: scale(1.09);
+            box-shadow: 0 2px 32px #ec1c24cc;
+            animation: vibrate 0.3s;
+        }
+        @keyframes vibrate {
+            25% { transform: translateX(-2px) scale(1.09);}
+            50% { transform: translateX(2px) scale(1.09);}
+            75% { transform: translateX(-2px) scale(1.09);}
+        }
+        .disabled {
+            background: #bdc3c7 !important;
+            color: #888 !important;
+            cursor: not-allowed;
+            box-shadow: none !important;
+        }
+        .timer, .score-banner {
+            padding: 0.7em 1.2em;
+            border-radius: 10px;
+            font-weight: bold;
+            text-shadow: 0 1px 14px #fa525244;
+            border: 1px solid #fa525244;
+        }
+        .timer {
+            font-size: 1.15em;
+            color: #fffadf;
+            background: linear-gradient(92deg, #4ca7ef 12%, #fa5252 92%);
+            margin-bottom: 1.3em;
+        }
+        .score-banner {
+            font-size: 1.21em;
+            color: #2ecc71;
+            background: linear-gradient(90deg, #53fff6 14%, #fa5252 73%);
+            margin: 1.25em 0 0.8em 0;
+        }
+        #quiz-feedback {
+            margin-top: 0.6em;
+            color: #53fff6;
+            font-size: 1.09em;
+            text-shadow: 0 0 8px #53fff644;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="/">Home</a>
+            <a href="/population">Population</a>
+            <a href="/environment">AQI Checker</a>
+            <a href="/social">Social Issues</a>
+            <a href="/chatbot">Chatbot</a>
+        </nav>
+        <h1>🏆 SDG INTERACTIVE QUIZ</h1>
+    </header>
+    <main>
+        <section class="quiz-card">
+            <div id="quiz-start">
+                <h2 style="color:#53fff6; text-align:center;">Ready to test your SDG Awareness?</h2>
+                <button class="option-btn" onclick="startQuiz()">Start Quiz</button>
+            </div>
+            <div id="quiz-area" style="display:none;">
+                <div class="timer">⏲️ Time left: <span id="timer">15</span>s</div>
+                <div id="quiz-q"></div>
+                <div id="quiz-options"></div>
+                <div id="quiz-feedback"></div>
+            </div>
+            <div id="quiz-end" style="display:none;">
+                <div class="score-banner" id="quiz-score"></div>
+                <div id="motiv" style="text-align:center;"></div>
+                <button class="option-btn" onclick="startQuiz()">Play Again</button>
+            </div>
+        </section>
+    </main>
+    <script>
+        let quizData = [], curr = 0, score = 0, timer = null, timeLeft = 15;
+
+        function startQuiz() {
+            fetch('/api/sdg_quiz').then(res=>res.json()).then(data=>{
+                quizData = data.questions;
+                curr = 0; score = 0;
+                document.getElementById('quiz-start').style.display='none';
+                document.getElementById('quiz-area').style.display='block';
+                document.getElementById('quiz-end').style.display='none';
+                loadQ();
+            });
+        }
+        function loadQ() {
+            if (curr >= quizData.length) return endQuiz();
+            timeLeft = 15;
+            document.getElementById('timer').innerText = timeLeft;
+            document.getElementById('quiz-q').innerHTML = `<b>Q${curr+1}:</b> ${quizData[curr].q}`;
+            document.getElementById('quiz-feedback').innerText = "";
+            let opts = quizData[curr].options.map(o=>
+                `<button class="option-btn" onclick="markAns('${o}',this)">${o}</button>`
+            ).join('');
+            document.getElementById('quiz-options').innerHTML = opts;
+            startTimer();
+        }
+        function markAns(opt, btn) {
+            stopTimer();
+            let ans = quizData[curr].a;
+            let feedbackDiv = document.getElementById('quiz-feedback');
+            let allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b=>b.classList.add('disabled'));
+            if (opt === ans) {
+                feedbackDiv.innerHTML = "✅ Correct!";
+            } else {
+                feedbackDiv.innerHTML = `❌ Wrong. Correct answer: ${ans}`;
+            }
+            if(opt === ans) score++;
+            setTimeout(() => { curr++; loadQ(); }, 900);
+        }
+        function endQuiz() {
+            document.getElementById('quiz-area').style.display='none';
+            document.getElementById('quiz-end').style.display='block';
+            document.getElementById('quiz-score').innerText = `You scored ${score} / ${quizData.length}`;
+            let msg = (score === quizData.length) ? "🌟 Super SDG Champion!" : (score >= 3 ? "👏 SDG Hero! Keep it up!" : "💡 Try again for a higher score!");
+            document.getElementById('motiv').innerText = msg;
+        }
+        function startTimer() {
+            timeLeft = 15;
+            document.getElementById('timer').innerText = timeLeft;
+            timer = setInterval(()=>{
+                timeLeft--;
+                document.getElementById('timer').innerText = timeLeft;
+                if(timeLeft<=0){ stopTimer(); markAns("",null);}
+            }, 1000);
+        }
+        function stopTimer() { if(timer) clearInterval(timer);}
+    </script>
+</body>
+</html>

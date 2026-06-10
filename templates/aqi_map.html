@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>City AQI Map</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400|Orbitron:700,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body {
+      background: radial-gradient(ellipse 80% 60% at 27% 19%, #191425 0%, #413164 65%, #181818 100%);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Montserrat', Arial, sans-serif;
+      color: #e2eaff;
+    }
+    .navbar {
+      display: flex; gap: 2em; justify-content: center; align-items: center;
+      background: linear-gradient(90deg, #221a33 0%, #433573 99%);
+      box-shadow: 0 2px 16px #1c0f3889;
+      border-bottom: 2px solid #373564;
+      padding: 1.1em 1.5em .9em 1.5em;
+    }
+    .navbar a {
+      color: #fff;
+      background: rgba(44, 160, 255, 0.14);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.09em;
+      padding: 0.5em 1.2em;
+      border-radius: 18px;
+      transition: color 0.16s, background 0.15s, transform 0.11s;
+    }
+    .navbar a:hover {
+      color: #ec1c24;
+      background: linear-gradient(97deg, #fa5252 15%, #fffad2 93%);
+      border-bottom: 2px solid #ec1c24;
+      transform: scale(1.07);
+    }
+    h1 {
+      text-align: center;
+      margin: 1.4em 0 .7em 0;
+      font-size: 2.2em;
+      font-family: 'Orbitron', 'Montserrat', Arial, sans-serif;
+      font-weight: 900;
+      letter-spacing: 1.7px;
+      background: linear-gradient(90deg, #53fff6 22%, #ec1c24 70%, #fa5252 99%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 3px 18px #ec1c24bb, 0 2px 8px #53fff6bb;
+    }
+    .aqi-form {
+      max-width: 500px; margin: 1.7em auto 1em auto; text-align: center;
+    }
+    .aqi-form input[type="text"] {
+      padding: .83em 1em; border-radius: 12px; font-size: 1.08em; border: 2px solid #837afd;
+      background: #251b3a; color: #fff8; outline: none;
+      transition: border 0.16s, box-shadow 0.13s, background 0.15s;
+    }
+    .aqi-form input:focus {
+      border: 2px solid #ec1c24;
+      box-shadow: 0 0 8px #fa525278;
+      background: #201641;
+    }
+    .aqi-form button {
+      padding: 0.87em 2em; margin-left: .9em; border-radius: 12px;
+      font-size: 1.09em; border: none; font-weight: 700; cursor: pointer;
+      background: linear-gradient(98deg, #fa5252 18%, #ec1c24 90%);
+      color: #fff; box-shadow: 0 2px 18px #ec1c2443;
+      transition: background 0.15s, box-shadow 0.14s, transform 0.14s;
+    }
+    .aqi-form button:hover {
+      background: linear-gradient(97deg, #ec1c24 25%, #fa5252 95%);
+      box-shadow: 0 4px 32px #fa5252bb;
+      transform: scale(1.07);
+      animation: vibrate .3s;
+    }
+    @keyframes vibrate {
+      25% { transform: scale(1.07) translateX(-2px);}
+      50% { transform: scale(1.07) translateX(2px);}
+      75% { transform: scale(1.07) translateX(-2px);}
+    }
+    #aqi-result {
+      text-align: center;
+      font-size: 1.21em;
+      margin: 1em auto 1.1em auto;
+      color: #2ecc71;
+      font-weight: 700;
+      min-height: 2em;
+    }
+    #map {
+      height: 400px; width: 99vw; max-width: 820px; margin: 0 auto 2.4em auto; border-radius: 18px;
+      box-shadow: 0 3px 44px #837afd23;
+      border: 2.2px solid #837afdcc;
+    }
+    @media (max-width: 700px) {
+      #map { height: 220px; max-width: 97vw;}
+      .aqi-form { max-width: 98vw;}
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/">Home</a>
+    <a href="/population">Population</a>
+    <a href="/environment">AQI Checker</a>
+    <a href="/sustainable">SDG Quiz</a>
+    <a href="/social">Social Issues</a>
+    <a href="/chatbot">Chatbot</a>
+  </nav>
+  <h1>🌍 City AQI Map</h1>
+  <section class="aqi-form">
+    <input id="city-input" type="text" placeholder="Enter city name">
+    <button onclick="updateAQI()">Show AQI</button>
+  </section>
+  <div id="aqi-result"></div>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    var map = L.map('map').setView([20, 80], 4);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    var marker = null;
+    function updateAQI() {
+      var city = document.getElementById("city-input").value;
+      fetch('/api/aqi?city=' + encodeURIComponent(city))
+        .then(response => response.json())
+        .then(data => {
+          if (data.status == "success") {
+            if (marker) { map.removeLayer(marker);}
+            marker = L.marker([data.lat, data.lon]).addTo(map);
+            marker.bindPopup(
+              "<b>" + city + "</b><br>AQI: <span style='color:" + data.color + ";font-weight:700'>" + data.aqi + "</span><br>" + data.advice
+            ).openPopup();
+            map.setView([data.lat, data.lon], 11);
+            document.getElementById("aqi-result").innerHTML =
+              "AQI: <span style='color:" + data.color + ";font-weight:700'>" + data.aqi + "</span> (" + data.advice + ")";
+          } else {
+            document.getElementById("aqi-result").innerText = "City not found or AQI not available.";
+          }
+        });
+    }
+  </script>
+</body>
+</html>

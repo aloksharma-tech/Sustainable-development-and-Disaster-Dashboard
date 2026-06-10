@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}ChatVision{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  
+  <style>
+    /* Global Font Settings */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body, button, a, h1, h2, h3, h4, h5, h6 {
+      font-family: 'Montserrat', Arial, sans-serif;
+    }
+    
+    /* ========== GLOBAL HOVER EFFECTS ========== */
+    
+    /* Vibration Animation */
+    @keyframes vibrate {
+        0% { transform: translateX(0) translateY(-3px) scale(1.05); }
+        25% { transform: translateX(-3px) translateY(-3px) scale(1.05); }
+        50% { transform: translateX(3px) translateY(-3px) scale(1.05); }
+        75% { transform: translateX(-3px) translateY(-3px) scale(1.05); }
+        100% { transform: translateX(0) translateY(-3px) scale(1.05); }
+    }
+    
+    /* Lift Animation */
+    @keyframes lift {
+        0% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+        100% { transform: translateY(-3px); }
+    }
+    
+    /* Glow Effect */
+    @keyframes glow {
+        0% { box-shadow: 0 0 10px rgba(236, 28, 36, 0.3); }
+        50% { box-shadow: 0 0 30px rgba(236, 28, 36, 0.6); }
+        100% { box-shadow: 0 0 10px rgba(236, 28, 36, 0.3); }
+    }
+    
+    /* ALL BUTTONS */
+    button, .btn, .cta-btn, input[type="button"], input[type="submit"] {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    button:hover, .btn:hover, .cta-btn:hover, input[type="button"]:hover, input[type="submit"]:hover {
+        transform: translateY(-3px) scale(1.05);
+        animation: vibrate 0.3s ease-in-out;
+        box-shadow: 0 12px 50px rgba(236, 28, 36, 0.4) !important;
+    }
+    
+    button:active, .btn:active, .cta-btn:active, input[type="button"]:active, input[type="submit"]:active {
+        transform: translateY(-1px) scale(0.98);
+    }
+    
+    /* ALL LINKS */
+    a {
+        transition: all 0.3s ease;
+    }
+    
+    a:hover {
+        color: #ec1c24 !important;
+        transform: translateY(-2px);
+    }
+    
+    /* CARDS & CONTAINERS */
+    .card, .feature-card, section, .container {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover, .feature-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 12px 50px rgba(236, 28, 36, 0.3) !important;
+    }
+    
+    /* INPUT FIELDS */
+    input, textarea, select {
+        transition: all 0.3s ease;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+        transform: scale(1.02);
+        box-shadow: 0 0 20px rgba(236, 28, 36, 0.3) !important;
+        border-color: #ec1c24 !important;
+    }
+    
+    /* NAVIGATION LINKS */
+    .nav-links a, .navbar a, nav a {
+        transition: all 0.3s ease;
+        position: relative;
+        padding-bottom: 4px;
+    }
+    
+    .nav-links a:hover, .navbar a:hover, nav a:hover {
+        color: #ec1c24;
+        border-bottom: 2px solid #ec1c24;
+        animation: lift 0.3s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="logo">ChatVision</div>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}">Home</a>
+      <a href="{{ url_for('chatbot') }}">Chatbot</a>
+      <a href="{{ url_for('about') }}">About</a>
+    </div>
+  </div>
+  <div class="main-content">
+    {% block content %}{% endblock %}
+  </div>
+  <footer>
+    <div class="footer-inner">
+      © 2025 ChatVision • Powered by Gemini AI
+    </div>
+  </footer>
+</body>
+</html>

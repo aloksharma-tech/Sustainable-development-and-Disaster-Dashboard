@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sustainability Chatbot</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400|Orbitron:700,900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: radial-gradient(ellipse 80% 60% at 27% 13%, #191425 0%, #413164 65%, #181818 100%);
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Montserrat', Arial, sans-serif;
+            color: #e2eaff;
+        }
+        .navbar {
+            display: flex;
+            gap: 2em;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(90deg, #221a33 0%, #433573 99%);
+            box-shadow: 0 2px 16px #1c0f3889;
+            border-bottom: 2px solid #373564;
+            padding: 1em 1.5em;
+        }
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.12em;
+            background: rgba(44, 160, 255, 0.14);
+            padding: 0.6em 1em;
+            border-radius: 18px;
+            transition: color 0.22s, background 0.18s, transform 0.11s;
+        }
+        .navbar a:hover {
+            color: #ec1c24;
+            background: linear-gradient(97deg, #fa5252 15%, #fffad2 93%);
+            border-bottom: 2px solid #ec1c24;
+            transform: scale(1.07);
+        }
+        h2 {
+            text-align: center;
+            font-size: 2.45em;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #53fff6 10%, #ec1c24 70%, #fa5252 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 3px 20px #ec1c24aa, 0 1.5px 10px #fa525255;
+            margin: 1em 0 0.5em 0;
+            font-family: 'Orbitron', 'Montserrat', Arial, sans-serif;
+        }
+        .main-flex {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 2em;
+            padding-top: 2em;
+        }
+        .card {
+            background: rgba(255,255,255,0.12);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 #2ecc7132;
+            backdrop-filter: blur(3px);
+            padding: 2em 1.2em;
+            margin: 1em;
+            width: 400px;
+            border: 1px solid rgba(255,255,255,0.17);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px 0 #ec1c2433;
+            animation: vibrate 0.3s;
+        }
+        @keyframes vibrate {
+            25% { transform: translateX(-3px) translateY(-8px) scale(1.04);}
+            50% { transform: translateX(3px) translateY(-8px) scale(1.04);}
+            75% { transform: translateX(-3px) translateY(-8px) scale(1.04);}
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 2em;
+            background: linear-gradient(141deg,#322055 60%,#282040 100%);
+            border-radius: 16px;
+            box-shadow: 0 8px 38px #837afd80;
+            border: 2px solid #ec1c24bb;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-history {
+            min-height: 130px;
+            max-height: 300px;
+            overflow-y: auto;
+            background: linear-gradient(137deg, #212042 60%, #191425 100%);
+            padding: 1em;
+            border-radius: 10px;
+            margin-bottom: 1.4em;
+            color: #e0eaff;
+            box-shadow: 0 1px 10px #ec1c2412 inset;
+        }
+        .chat-input-box {
+            display: flex;
+            gap: 1em;
+            margin-top: 1em;
+        }
+        .chat-input-box input {
+            flex: 1;
+            padding: 1em 1.2em;
+            border-radius: 13px;
+            border: 2px solid #ec1c24;
+            font-size: 1.12em;
+            background: #251b3a;
+            color: #fff9;
+            outline: none;
+            transition: border 0.17s, box-shadow 0.17s, background 0.12s;
+        }
+        .chat-input-box input:focus {
+            border: 2px solid #53fff6;
+            box-shadow: 0 0 8px #fa525267;
+            background: #201641;
+        }
+        .chat-input-box button {
+            padding: 1em 2em;
+            border-radius: 13px;
+            font-size: 1.15em;
+            background: linear-gradient(135deg, #ec1c24 0%, #fa5252 100%);
+            color: #fff;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 16px #fa525233;
+            transition: background 0.13s, box-shadow 0.13s, transform 0.12s;
+        }
+        .chat-input-box button:hover {
+            background: linear-gradient(93deg, #fa5252 18%, #ec1c24 95%);
+            color: #fff;
+            box-shadow: 0 2px 28px #ec1c24a6;
+            transform: scale(1.07) rotate(-2deg);
+        }
+        .spline-box {
+            width: 340px;
+            height: 480px;
+            background: linear-gradient(128deg, #2f2554 60%, #2dd7fe 100%);
+            border-radius: 16px;
+            box-shadow: 0 8px 40px #53fff655;
+            border: 2px solid #ec1c24;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .spline-box iframe {
+            border: none;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+        @media (max-width: 900px) {
+            .main-flex { flex-direction: column; align-items: center; gap: 1.3em; }
+            .spline-box { width: 98vw; height: 220px;}
+            .chat-container { max-width: 97vw;}
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="/">Home</a>
+            <a href="/population">Population</a>
+            <a href="/environment">AQI Checker</a>
+            <a href="/sustainable">SDG Quiz</a>
+            <a href="/social">Social Issues</a>
+        </nav>
+        <h2>🤖 Sustainability Chatbot</h2>
+    </header>
+    <main>
+        <div class="main-flex">
+            <div class="spline-box">
+                <iframe 
+                    src='https://my.spline.design/genkubgreetingrobot-yBdjjiDD26pHMDzFvHPZQdN7/' 
+                    title="Spline 3D Greeting Robot"
+                ></iframe>
+            </div>
+            <div class="chat-container card">
+                <div class="chat-history" id="chat-history">
+                    <div class="msg-bot"><b>Bot:</b> Hi! Ask me anything about SDGs, the environment, or sustainability. 🌱</div>
+                </div>
+                <div class="chat-input-box">
+                    <input id="user-message" type="text" placeholder="Ask a sustainability question..." onkeydown="if(event.key==='Enter'){sendMessage();}">
+                    <button onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        function sendMessage() {
+            const msgBox = document.getElementById('user-message');
+            const msg = msgBox.value.trim();
+            if (!msg) return;
+            const chat = document.getElementById('chat-history');
+            chat.innerHTML += `<div class='msg-user'><b>You:</b> ${msg}</div>`;
+            msgBox.value = '';
+            chat.scrollTop = chat.scrollHeight;
+            chat.innerHTML += "<div class='think' id='bot-thinking'>Bot is thinking...</div>";
+            fetch('/api/chatbot', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({message: msg})
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('bot-thinking').remove();
+                chat.innerHTML += `<div class='msg-bot'><b>Bot:</b> ${data.response}</div>`;
+                chat.scrollTop = chat.scrollHeight;
+            });
+        }
+    </script>
+</body>
+</html>

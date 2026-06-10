@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>City AQI Map</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400|Orbitron:700,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      width: 100vw;
+      font-family: 'Montserrat', Arial, sans-serif;
+      overflow: hidden;
+      background: linear-gradient(120deg, #2ecc71, #3498db);
+      animation: gradientMove 7s infinite alternate;
+      color: #e2eaff;
+    }
+    @keyframes gradientMove {
+      0% { background: linear-gradient(120deg, #2ecc71, #3498db);}
+      100% { background: linear-gradient(120deg, #3498db, #2ecc71);}
+    }
+    #map {
+      height: 100vh;
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+      z-index: 1;
+      position: absolute;
+      left: 0; top: 0;
+      box-shadow: 0 2px 28px #3498ddb4;
+    }
+    #controls {
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: linear-gradient(127deg, #fffafbaa 70%, #d5fdffbb 100%);
+      box-shadow: 0 7px 26px rgba(52,152,219,0.20);
+      padding: 16px 24px;
+      border-radius: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      font-size: 1.09em;
+      min-width: 270px;
+    }
+    #city-input {
+      font-size: 1.1em;
+      padding: .72em 1em;
+      border-radius: 9px;
+      border: 2px solid #3498db99;
+      width: 185px;
+      font-family: 'Montserrat', Arial, sans-serif;
+      outline: none;
+      transition: border .15s, box-shadow .14s;
+      background: #f5fffa;
+      color: #333;
+    }
+    #city-input:focus {
+      border: 2px solid #2ecc71cc;
+      box-shadow: 0 0 9px #2ecc7134;
+      background: #f4fff7;
+    }
+    button {
+      font-size: 1.11em;
+      padding: 0.67em 1.2em;
+      border-radius: 9px;
+      border: none;
+      background: linear-gradient(98deg, #fa5252 12%, #2ecc71 100%);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 2px 18px #2ecc7149;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      transition: background 0.17s, box-shadow 0.17s, transform 0.13s;
+    }
+    button:hover {
+      background: linear-gradient(97deg, #2ecc71 15%, #fa5252 85%);
+      box-shadow: 0 2px 32px #2ecc7199;
+      transform: scale(1.07);
+      animation: vibrate .23s;
+    }
+    @keyframes vibrate {
+      25% { transform: scale(1.07) translateX(-2px);}
+      50% { transform: scale(1.07) translateX(2px);}
+      75% { transform: scale(1.07) translateX(-2px);}
+    }
+    #aqi-result {
+      color: #2ecc71;
+      font-size: 1.09em;
+      font-weight: 700;
+      min-width: 108px;
+      margin-left: 1.05em;
+      text-shadow: 0 2px 8px #fff9;
+    }
+    @media (max-width: 700px) {
+      #controls {
+        flex-direction: column;
+        gap: .55em;
+        padding: 11px 9px;
+        min-width: 0;
+        left: 50vw; width: 93vw;
+      }
+      #city-input { width: 99vw; min-width: 0;}
+    }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <input id="city-input" type="text" placeholder="Enter city name">
+    <button onclick="updateAQI()">Show AQI</button>
+    <span id="aqi-result"></span>
+  </div>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    var map = L.map('map').setView([20,80], 4);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    var marker = null;
+    function updateAQI() {
+      var city = document.getElementById("city-input").value;
+      fetch('/api/aqi?city=' + encodeURIComponent(city))
+        .then(response => response.json())
+        .then(data => {
+          if(data.status == "success") {
+            if(marker) { map.removeLayer(marker);}
+            marker = L.marker([data.lat, data.lon]).addTo(map);
+            marker.bindPopup(
+              "<b>" + city + "</b><br>AQI: <span style='color:" + data.color + ";font-weight:700'>" + data.aqi + "</span><br>" + data.advice
+            ).openPopup();
+            map.setView([data.lat, data.lon], 11);
+            document.getElementById("aqi-result").innerHTML =
+              "AQI: <span style='color:" + data.color + ";font-weight:700'>" + data.aqi + "</span> (" + data.advice + ")";
+          } else {
+            document.getElementById("aqi-result").innerText = "City not found or AQI not available.";
+          }
+        });
+    }
+  </script>
+</body>
+</html>

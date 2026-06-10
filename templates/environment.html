@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AQI Checker – Air Quality Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="/">Home</a>
+            <a href="/population">Population</a>
+            <a href="/sustainable">SDG Quiz</a>
+            <a href="/social">Social Issues</a>
+            <a href="/chatbot">Chatbot</a>
+        </nav>
+        <h1>🌫️ AIR QUALITY INDEX CHECKER</h1>
+    </header>
+    <main>
+        <section class="card">
+            <h2>Check City AQI</h2>
+            <input type="text" id="city-input" placeholder="Type city, e.g. Delhi">
+            <button onclick="getAQI()">Check AQI</button>
+            <div id="aqi-result" style="margin:1em 0; font-size:1.3em;"></div>
+            <div id="aqi-info"></div>
+        </section>
+        <section class="card">
+            <h3>How is AQI calculated?</h3>
+            <ul>
+                <li>PM2.5, PM10, CO, NO2 etc. measured hourly</li>
+                <li>Colour coded: <span style="color:green;">Green</span>, <span style="color:orange;">Orange</span>, <span style="color:red;">Red</span></li>
+                <li>Above 200 is hazardous!</li>
+            </ul>
+        </section>
+    </main>
+    <script>
+        function getAQI() {
+            const city = document.getElementById('city-input').value.trim();
+            document.getElementById('aqi-result').innerText = "Fetching data...";
+            document.getElementById('aqi-info').innerText = "";
+            if (!city) {
+                document.getElementById('aqi-result').innerText = "Please enter a city name!";
+                return;
+            }
+            fetch(`/api/aqi?city=${encodeURIComponent(city)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        let aqiText = `AQI in ${city}: <b style="color:${data.color};font-size:1.5em;">${data.aqi} ${data.emoji}</b> <br> (${data.advice}) <br><i>Unit: ${data.unit}</i>`;
+                        document.getElementById('aqi-result').innerHTML = aqiText;
+                    } else {
+                        document.getElementById('aqi-result').innerHTML = `No AQI data available for "${city}".`;
+                    }
+                });
+        }
+    </script>
+</body>
+</html>

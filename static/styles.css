@@ -1,0 +1,25 @@
+body {
+    background: linear-gradient(130deg, #22223b 0%, #9d0208 80%, #004e98 100%);
+    color: #fff;
+    font-family: 'Montserrat', Arial, sans-serif;
+    margin: 0;
+    min-height: 100vh;
+}
+@keyframes gradientMove {
+    0% { background: linear-gradient(120deg, #2ecc71, #3498db);}
+    100% { background: linear-gradient(120deg, #3498db, #2ecc71);}
+}
+.card {
+    background: rgba(255,255,255,0.25);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(31,38,135,0.37);
+    backdrop-filter: blur(4px);
+    padding: 1.5em 1em;
+    margin: 1em;
+    display: flex; 
+    flex-direction: column;
+    align-items: center;
+}
+.card h2, .card h3 { margin: 0.5em 0;}
+.navbar { display:flex; gap:30px; margin-top:20px;}
+

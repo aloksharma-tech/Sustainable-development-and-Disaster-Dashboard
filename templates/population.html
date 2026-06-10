@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Human Population Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Population Page Font Colors */
+        header {
+            text-align: center;
+            padding: 2em 1em;
+        }
+        
+        header h1 {
+            font-size: 2.8em;
+            color: #ec1c24;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin: 0.5em 0;
+            text-transform: uppercase;
+        }
+        
+        header p {
+            font-size: 1.2em;
+            color: #fffad2;
+            font-weight: 500;
+            margin: 0.5em 0;
+        }
+        
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: color 0.3s;
+            letter-spacing: 1px;
+        }
+        
+        .navbar a:hover {
+            color: #ec1c24;
+            border-bottom: 2px solid #ec1c24;
+        }
+        
+        main {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2em;
+            padding: 2em 1em;
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.15);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(31,38,135,0.37);
+            backdrop-filter: blur(4px);
+            padding: 2em 1.5em;
+            margin: 1em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 380px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 50px 0 rgba(236, 28, 36, 0.4);
+        }
+        
+        .card h2 {
+            font-size: 1.8em;
+            color: #ec1c24;
+            margin: 0.5em 0;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .card h3 {
+            font-size: 1.6em;
+            color: #fa5252;
+            margin: 0.5em 0;
+            font-weight: 700;
+        }
+        
+        .card p, .card li {
+            color: #e0e0e0;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin: 0.5em 0;
+        }
+        
+        #population {
+            font-size: 2.5em;
+            font-weight: 900;
+            color: #2ecc71;
+            margin: 1em 0;
+            text-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+        }
+        
+        #population-predict {
+            font-size: 1.3em;
+            color: #3498db;
+            font-weight: 700;
+            margin: 1em 0;
+        }
+        
+        .card button {
+            padding: 1em 2em;
+            background: linear-gradient(135deg, #ec1c24 0%, #fa5252 100%);
+            border: none;
+            color: #fff;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+            margin-top: 1em;
+            box-shadow: 0 8px 25px rgba(236, 28, 36, 0.4);
+        }
+        
+        .card button:hover {
+            transform: translateY(-3px) scale(1.05);
+            animation: vibrate 0.3s ease-in-out;
+            box-shadow: 0 12px 40px rgba(236, 28, 36, 0.6);
+        }
+        
+        @keyframes vibrate {
+            0% { transform: translateX(0) translateY(-3px) scale(1.05); }
+            25% { transform: translateX(-3px) translateY(-3px) scale(1.05); }
+            50% { transform: translateX(3px) translateY(-3px) scale(1.05); }
+            75% { transform: translateX(-3px) translateY(-3px) scale(1.05); }
+            100% { transform: translateX(0) translateY(-3px) scale(1.05); }
+        }
+        
+        .card ul {
+            list-style: none;
+            padding: 0;
+            margin: 1em 0;
+        }
+        
+        .card li {
+            padding: 0.8em;
+            margin: 0.5em 0;
+            background: rgba(236, 28, 36, 0.2);
+            border-left: 4px solid #ec1c24;
+            border-radius: 6px;
+            color: #e0e0e0;
+        }
+        
+        span[style*="color:#27ae60"] {
+            color: #2ecc71 !important;
+        }
+        
+        span[style*="color:#c0392b"] {
+            color: #ff6b6b !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="/">Home</a>
+            <a href="/environment">AQI Checker</a>
+            <a href="/sustainable">SDG Quiz</a>
+            <a href="/social">Social Issues</a>
+            <a href="/chatbot">Chatbot</a>
+        </nav>
+        <h1>🌍 LIVE WORLD POPULATION</h1>
+        <p id="population-sub"><strong>See live numbers, future prediction, and chart 👨‍👩‍👧‍👦</strong></p>
+    </header>
+    <main>
+        <section class="card">
+            <h2>Current World Population</h2>
+            <div id="population" style="font-size:2em;font-weight:bold;color:#2ecc71;"></div>
+            <p>
+                <span style="color:#2ecc71;">Births per second: <span id="births"></span></span> &nbsp; | &nbsp;
+                <span style="color:#ff6b6b;">Deaths per second: <span id="deaths"></span></span>
+            </p>
+            <button onclick="predictPopulation()">Predict Future Population</button>
+            <div id="population-predict" style="margin:1em 0;color:#3498db;"></div>
+        </section>
+
+        <section class="card">
+            <h3>World Population Over Time</h3>
+            <canvas id="popChart" width="380" height="220"></canvas>
+        </section>
+
+        <section class="card">
+            <h3>Future Trends</h3>
+            <ul>
+                <li>💡 Why is the population growing?</li>
+                <li>🌎 Effects of Overpopulation</li>
+                <li>🔮 Country-wise population leaderboard (Add-on)</li>
+            </ul>
+        </section>
+    </main>
+    <script>
+        function updatePopulation() {
+            fetch('/api/population')
+                .then(response => response.json())
+                .then(data => {
+                    let population = data.population || "Loading...";
+                    document.getElementById('population').innerText = population.toLocaleString();
+                    document.getElementById('births').innerText = data.births;
+                    document.getElementById('deaths').innerText = data.deaths;
+                });
+        }
+        function predictPopulation() {
+            const year = prompt('Enter a year (e.g. 2030):', 2030);
+            if (year) {
+                fetch(`/api/predict_population?year=${year}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('population-predict').innerText =
+                            `Predicted population for ${year}: ${data.predicted_population.toLocaleString()}`;
+                    });
+            }
+        }
+        // Live update every second for animated counter
+        setInterval(updatePopulation, 1000);
+        updatePopulation();
+
+        // ChartJS: Show population trend
+        fetch('/population_trend')
+            .then(res => res.json())
+            .then(data => {
+                const ctx = document.getElementById('popChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.years,
+                        datasets: [{
+                            label: 'World Population',
+                            data: data.numbers,
+                            borderColor: '#2ecc71',
+                            backgroundColor: 'rgba(46,204,113,0.2)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.2
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: { beginAtZero: false }
+                        }
+                    }
+                });
+            });
+    </script>
+</body>
+</html>
+

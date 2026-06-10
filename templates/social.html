@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Social Issues & Eco Actions</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400|Orbitron:700,900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: radial-gradient(ellipse 80% 60% at 29% 17%, #191425 0%, #413164 65%, #181818 100%);
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Montserrat', Arial, sans-serif;
+            color: #e1eaff;
+        }
+        .navbar {
+            display: flex;
+            gap: 2em;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(90deg, #221a33 0%, #433573 99%);
+            box-shadow: 0 2px 16px #1c0f3889;
+            border-bottom: 2px solid #373564;
+            padding: 1.2em 1.5em;
+        }
+        .navbar a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.11em;
+            background: rgba(44, 160, 255, 0.14);
+            border-radius: 18px;
+            padding: 0.5em 1.2em;
+            transition: color 0.17s, background 0.16s, transform 0.13s;
+        }
+        .navbar a:hover {
+            color: #ec1c24;
+            background: linear-gradient(97deg, #fa5252 15%, #fffad2 93%);
+            border-bottom: 2px solid #ec1c24;
+            transform: scale(1.07);
+        }
+        h1 {
+            text-align: center;
+            margin: 1.4em 0 0.7em 0;
+            font-size: 2.2em;
+            font-family: 'Orbitron', 'Montserrat', Arial, sans-serif;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #53fff6 22%, #ec1c24 64%, #fa5252 99%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 3.5px 22px #ec1c24bb, 0 2px 18px #53fff6bb;
+        }
+        .eco-box {
+            background: linear-gradient(135deg, #2ecc7132 20%, #fa525216 100%);
+            border: 2px solid #2ecc71cc;
+            border-radius: 16px;
+            padding: 1.2em;
+            max-width: 350px;
+            margin: 1.5em auto;
+            text-align: center;
+            box-shadow: 0 4px 24px #2ecc7144;
+        }
+        .option-btn {
+            display: inline-block;
+            margin: 1em 0;
+            padding: 1em 1.4em;
+            border-radius: 1em;
+            background: linear-gradient(93deg, #ec1c2432 8%, #fa5252 94%);
+            color: #fff;
+            font-weight: bold;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 16px #ec1c2432;
+            transition: background 0.17s, box-shadow 0.18s, transform 0.14s;
+        }
+        .option-btn:hover, .option-btn:focus {
+            background: linear-gradient(97deg, #fa5252 20%, #ec1c24 80%);
+            box-shadow: 0 2px 32px #ec1c24a6;
+            transform: scale(1.07);
+            animation: vibrate .3s;
+        }
+        @keyframes vibrate {
+            25% { transform: translateX(-2px) scale(1.07);}
+            50% { transform: translateX(2px) scale(1.07);}
+            75% { transform: translateX(-2px) scale(1.07);}
+        }
+        .eco-tip { font-size: 1.12em; margin: 1em 0; color: #2ecc71;}
+        .issues-grid {
+            display: flex; flex-wrap: wrap; gap: 2em; justify-content: center; margin: 2em 0;
+        }
+        .iss-card {
+            background: linear-gradient(135deg, #fa525223 34%, #41316411 99%);
+            border-radius: 16px;
+            box-shadow: 0 6px 20px #fa525249;
+            padding: 1.2em 1em;
+            width: 200px;
+            display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 20px;
+            border: 2px solid #ec1c24bb;
+            transition: transform .24s;
+        }
+        .iss-card:hover {
+            transform: scale(1.06);
+            box-shadow: 0 10px 44px #ec1c24a6;
+            animation: vibrate .3s;
+        }
+        .iss-card img {
+            width: 60px; height: 60px; border-radius: 18px; box-shadow: 0 1px 6px #fa525288;
+            margin-bottom: 7px;
+        }
+        .issue-title {
+            font-size: 1.11em;
+            font-weight: bold;
+            margin: 0.4em 0;
+            color: #ec1c24;
+            letter-spacing: .6px;
+        }
+        .eco-box h2, .issues-grid h2 {
+            color: #53fff6;
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: .7em;
+        }
+        /* Popup styles */
+        #popup-bg {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(52,152,219,0.3); z-index: 99;
+        }
+        #popup-box {
+            position: fixed; z-index: 100; left: 50%; top: 50%; transform: translate(-50%,-50%);
+            background: #181425; border-radius: 1em; box-shadow: 0 8px 60px #fa5252cc;
+            padding: 2em 2.3em; display: none; min-width: 220px; max-width: 90vw;
+            color: #fff;
+            border: 2.2px solid #ec1c2485;
+        }
+        #popup-img {
+            width: 50px; margin-bottom: 13px; border-radius: 13px;
+            box-shadow: 0 1px 10px #53fff677;
+        }
+        #popup-title {
+            color: #ec1c24;
+            font-size: 1.16em;
+            margin-bottom: .2em;
+        }
+        #popup-close {
+            position: absolute; top: 10px; right: 16px; font-size: 22px; cursor: pointer; color: #ec1c24;
+        }
+        #popup-facts {
+            margin-top: 1em;
+            color: #53fff6;
+            font-weight: 600;
+        }
+        @media (max-width: 800px) {
+            .issues-grid { gap: 1em; }
+            .iss-card, .eco-box { min-width: 90vw; max-width: 99vw; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <a href="/">Home</a>
+            <a href="/population">Population</a>
+            <a href="/environment">AQI Checker</a>
+            <a href="/sustainable">SDG Quiz</a>
+            <a href="/chatbot">Chatbot</a>
+        </nav>
+        <h1>Social Issues & Daily Eco Actions</h1>
+    </header>
+    <main>
+        <section>
+            <h2>Eco Action Generator</h2>
+            <div class="eco-box">
+                <button class="option-btn" onclick="getEcoTip()">Get a Green Action 🌱</button>
+                <div class="eco-tip" id="eco-tip"></div>
+            </div>
+        </section>
+        <section>
+            <h2>Major Social Issues</h2>
+            <div class="issues-grid" id="issues-cards"></div>
+        </section>
+    </main>
+    <!-- Popup for "Learn More" -->
+    <div id="popup-bg"></div>
+    <div id="popup-box">
+        <span id="popup-close" onclick="closePopup()">×</span>
+        <img id="popup-img" src="" alt="Social">
+        <h3 id="popup-title"></h3>
+        <p id="popup-desc"></p>
+        <div id="popup-facts"></div>
+    </div>
+    <script>
+        function getEcoTip() {
+            fetch('/eco_action').then(r => r.json()).then(data => {
+                document.getElementById('eco-tip').innerHTML = data.icon + " " + data.tip;
+            });
+        }
+        // Social Issues Cards
+        const issueImgs = {
+            "Poverty": "/static/icons/poverty.jpg",
+            "Child Labour": "/static/icons/child_labour.jpg",
+            "Food Scarcity": "/static/icons/food.png",
+            "Unemployment": "/static/icons/unemployment.png",
+            "Gender Inequality": "/static/icons/gender.jpg",
+            "Sanitation Issues": "/static/icons/sanitation.jpg"
+        };
+        function renderCards(cards) {
+            let html = "";
+            for (let issue of cards) {
+                html += `
+                <div class="iss-card">
+                    <img src="${issueImgs[issue.title] || '/static/icons/social.png'}" alt="">
+                    <div class="issue-title">${issue.title}</div>
+                    <div style="font-size:0.97em;">${issue.desc}</div>
+                    <button class="option-btn" onclick='showPopup(${JSON.stringify(issue)})'>Learn More</button>
+                </div>`;
+            }
+            document.getElementById('issues-cards').innerHTML = html;
+        }
+        fetch('/api/social_cards').then(r => r.json()).then(data => renderCards(data));
+        // Popup logic
+        function showPopup(issue) {
+            document.getElementById('popup-img').src = issueImgs[issue.title] || '/static/icons/social.png';
+            document.getElementById('popup-title').innerText = issue.title;
+            document.getElementById('popup-desc').innerText = issue.desc;
+            document.getElementById('popup-facts').innerText = "Fact: " + issue.facts;
+            document.getElementById('popup-bg').style.display = 'block';
+            document.getElementById('popup-box').style.display = 'block';
+        }
+        function closePopup() {
+            document.getElementById('popup-bg').style.display = 'none';
+            document.getElementById('popup-box').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

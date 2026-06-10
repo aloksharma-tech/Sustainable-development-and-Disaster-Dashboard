@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Simulations - Sustainable Development Dashboard</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400|Orbitron:700,900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Netflix-style container */
+        .disaster-container {
+            position: relative;
+            z-index: 10;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        /* Close Button */
+        .close-disaster {
+            position: fixed;
+            top: 20px;
+            right: 30px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            transition: all 0.3s;
+            z-index: 100;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .close-disaster:hover {
+            background: rgba(255,255,255,0.4);
+            transform: rotate(90deg);
+        }
+
+        /* Hero Section */
+        .disaster-hero {
+            text-align: center;
+            padding: 60px 20px 40px;
+        }
+
+        .disaster-title {
+            font-size: 4rem;
+            font-weight: 800;
+            font-family: 'Orbitron', 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #fff, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+        }
+
+        .disaster-title .highlight {
+            background: linear-gradient(135deg, #ff6b6b, #ff4757);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .disaster-subtitle {
+            color: #aaa;
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+
+        /* Disaster Grid - Netflix Style */
+        .disaster-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 50px;
+        }
+
+        .disaster-card {
+            background: rgba(20, 20, 40, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 250px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .disaster-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: rgba(255,255,255,0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .disaster-card h2 {
+            color: white;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .disaster-card p {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .simulate-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            padding: 10px 20px;
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .simulate-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        .warning-text {
+            text-align: center;
+            color: #ff6b6b;
+            margin-top: 50px;
+            font-size: 0.8rem;
+        }
+
+        /* Canvas for effects */
+        #effectCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* EARTHQUAKE EFFECTS */
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .shake-active {
+            animation: shake 0.08s infinite;
+        }
+
+        /* TSUNAMI EFFECTS */
+        @keyframes waveSweep {
+            0% { transform: translateX(100%); opacity: 0; }
+            10% { transform: translateX(0); opacity: 0.8; }
+            90% { transform: translateX(0); opacity: 0.8; }
+            100% { transform: translateX(-100%); opacity: 0; }
+        }
+
+        .wave-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(0,100,200,0), rgba(0,150,255,0.6), rgba(0,100,200,0));
+            pointer-events: none;
+            z-index: 1000;
+            animation: waveSweep 1.5s ease-in-out;
+        }
+
+        /* THUNDERSTORM EFFECTS */
+        .lightning {
+            position: fixed;
+            background: white;
+            box-shadow: 0 0 20px white;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .brightness-flash {
+            animation: flash 0.1s ease-in-out 5;
+        }
+
+        @keyframes flash {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(2.5); }
+            100% { filter: brightness(1); }
+        }
+
+        .burnt {
+            filter: brightness(0.7) sepia(0.5);
+            transition: all 0.1s;
+        }
+
+        /* TORNADO EFFECTS */
+        @keyframes swirlAndFly {
+            0% { transform: rotate(0deg) translate(0, 0); opacity: 1; }
+            50% { transform: rotate(180deg) translate(50px, -100px); opacity: 0.5; }
+            100% { transform: rotate(360deg) translate(100px, -200px); opacity: 0; }
+        }
+
+        .tornado-swirl {
+            animation: swirlAndFly 1s ease-out forwards;
+        }
+
+        .tornado-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(100,100,100,0.3) 0%, rgba(50,50,50,0.5) 100%);
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 700px) {
+            .disaster-title { font-size: 2rem; }
+            .disaster-card { width: 180px; padding: 20px 15px; }
+            .card-icon { font-size: 2.5rem; }
+            .disaster-card h2 { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="disaster-container">
+        <button class="close-disaster" onclick="window.location.href='/'">✕</button>
+        
+        <div class="disaster-hero">
+            <h1 class="disaster-title">🌪️ DISASTER <span class="highlight">SIMULATIONS</span></h1>
+            <p class="disaster-subtitle">Experience the power of nature • Click any disaster to start simulation</p>
+        </div>
+
+        <div class="disaster-grid">
+            <!-- Earthquake -->
+            <div class="disaster-card" id="earthquakeCard">
+                <div class="card-icon">🌋</div>
+                <h2>EARTHQUAKE</h2>
+                <p>Feel the ground shake violently</p>
+                <button class="simulate-btn" data-disaster="earthquake">Simulate →</button>
+            </div>
+
+            <!-- Tsunami -->
+            <div class="disaster-card" id="tsunamiCard">
+                <div class="card-icon">🌊</div>
+                <h2>TSUNAMI</h2>
+                <p>Massive wave incoming</p>
+                <button class="simulate-btn" data-disaster="tsunami">Simulate →</button>
+            </div>
+
+            <!-- Thunderstorm -->
+            <div class="disaster-card" id="thunderstormCard">
+                <div class="card-icon">⛈️</div>
+                <h2>THUNDERSTORM</h2>
+                <p>Lightning strikes everywhere</p>
+                <button class="simulate-btn" data-disaster="thunderstorm">Simulate →</button>
+            </div>
+
+            <!-- Tornado -->
+            <div class="disaster-card" id="tornadoCard">
+                <div class="card-icon">🌪️</div>
+                <h2>TORNADO</h2>
+                <p>Everything flies away</p>
+                <button class="simulate-btn" data-disaster="tornado">Simulate →</button>
+            </div>
+        </div>
+
+        <p class="warning-text">⚠️ Simulation lasts 5 seconds • Auto-resets to normal</p>
+    </div>
+
+    <canvas id="effectCanvas"></canvas>
+
+    <script>
+        // Disaster Simulation JavaScript
+        let simulationTimeout = null;
+        let originalElements = [];
+
+        // Save original state of all elements
+        function saveOriginalState() {
+            originalElements = [];
+            document.querySelectorAll('.disaster-card, .disaster-title, .disaster-subtitle, .simulate-btn, .warning-text').forEach(el => {
+                originalElements.push({
+                    element: el,
+                    transform: el.style.transform,
+                    opacity: el.style.opacity,
+                    filter: el.style.filter,
+                    className: el.className
+                });
+            });
+        }
+
+        // Reset everything to normal
+        function resetSimulation() {
+            // Remove all effect classes
+            document.body.classList.remove('shake-active', 'brightness-flash');
+            
+            // Reset all elements
+            originalElements.forEach(item => {
+                item.element.style.transform = '';
+                item.element.style.opacity = '';
+                item.element.style.filter = '';
+                item.element.classList.remove('falling', 'burnt', 'tornado-swirl');
+            });
+            
+            // Remove any overlays
+            document.querySelectorAll('.wave-overlay, .tornado-overlay, .crack-overlay, .lightning').forEach(el => el.remove());
+            
+            // Reset canvas
+            const canvas = document.getElementById('effectCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Enable scrolling
+            document.body.style.overflow = '';
+        }
+
+        // ========== EARTHQUAKE SIMULATION ==========
+        function earthquakeSimulation() {
+            saveOriginalState();
+            
+            // Add shake class to body
+            document.body.classList.add('shake-active');
+            
+            // Add crack overlay
+            const crackDiv = document.createElement('div');
+            crackDiv.className = 'crack-overlay';
+            crackDiv.style.position = 'fixed';
+            crackDiv.style.top = '0';
+            crackDiv.style.left = '0';
+            crackDiv.style.width = '100%';
+            crackDiv.style.height = '100%';
+            crackDiv.style.background = 'repeating-linear-gradient(45deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 2px, transparent 2px, transparent 8px)';
+            crackDiv.style.pointerEvents = 'none';
+            crackDiv.style.zIndex = '1000';
+            document.body.appendChild(crackDiv);
+            
+            // Make elements fall
+            document.querySelectorAll('.disaster-card, .simulate-btn').forEach(el => {
+                el.style.transition = 'all 0.5s ease';
+                el.style.transform = `translateY(${Math.random() * 100 + 50}px) rotate(${Math.random() * 30 - 15}deg)`;
+                el.style.opacity = '0.5';
+            });
+            
+            // Vibrate if supported
+            if ("vibrate" in navigator) navigator.vibrate([200, 100, 200, 100, 200]);
+            
+            // Reset after 5 seconds
+            setTimeout(() => {
+                resetSimulation();
+                if ("vibrate" in navigator) navigator.vibrate(0);
+            }, 5000);
+        }
+
+        // ========== TSUNAMI SIMULATION ==========
+        function tsunamiSimulation() {
+            saveOriginalState();
+            
+            // Add wave overlay from right
+            const waveDiv = document.createElement('div');
+            waveDiv.className = 'wave-overlay';
+            document.body.appendChild(waveDiv);
+            
+            // Make elements flow with wave
+            document.querySelectorAll('.disaster-card, .simulate-btn, .disaster-title').forEach(el => {
+                el.style.transition = 'all 1s ease-in';
+                el.style.transform = `translateX(${window.innerWidth}px) rotate(15deg)`;
+                el.style.opacity = '0';
+            });
+            
+            // Vibrate
+            if ("vibrate" in navigator) navigator.vibrate([100, 200, 300]);
+            
+            // Reset after 5 seconds
+            setTimeout(() => {
+                resetSimulation();
+                if ("vibrate" in navigator) navigator.vibrate(0);
+            }, 5000);
+        }
+
+        // ========== THUNDERSTORM SIMULATION ==========
+        function thunderstormSimulation() {
+            saveOriginalState();
+            
+            // Flash brightness effect
+            document.body.classList.add('brightness-flash');
+            
+            // Create multiple lightning strikes
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const lightning = document.createElement('div');
+                    lightning.className = 'lightning';
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight;
+                    lightning.style.position = 'fixed';
+                    lightning.style.left = x + 'px';
+                    lightning.style.top = y + 'px';
+                    lightning.style.width = (Math.random() * 50 + 10) + 'px';
+                    lightning.style.height = '2px';
+                    lightning.style.backgroundColor = 'white';
+                    lightning.style.boxShadow = '0 0 20px yellow';
+                    lightning.style.transform = `rotate(${Math.random() * 360}deg)`;
+                    document.body.appendChild(lightning);
+                    
+                    // Remove lightning after short time
+                    setTimeout(() => lightning.remove(), 200);
+                }, i * 200);
+            }
+            
+            // Add burn/crack effects to elements
+            document.querySelectorAll('.disaster-card, .simulate-btn').forEach(el => {
+                el.classList.add('burnt');
+                // Random crack lines
+                const crack = document.createElement('div');
+                crack.style.position = 'absolute';
+                crack.style.top = '0';
+                crack.style.left = '0';
+                crack.style.width = '100%';
+                crack.style.height = '100%';
+                crack.style.background = 'radial-gradient(circle, rgba(0,0,0,0.3) 0%, transparent 70%)';
+                crack.style.pointerEvents = 'none';
+                el.style.position = 'relative';
+                el.appendChild(crack);
+            });
+            
+            // Vibrate
+            if ("vibrate" in navigator) navigator.vibrate([50, 100, 50, 100, 50]);
+            
+            // Reset after 5 seconds
+            setTimeout(() => {
+                resetSimulation();
+                if ("vibrate" in navigator) navigator.vibrate(0);
+            }, 5000);
+        }
+
+        // ========== TORNADO SIMULATION ==========
+        function tornadoSimulation() {
+            saveOriginalState();
+            
+            // Add tornado overlay
+            const tornadoDiv = document.createElement('div');
+            tornadoDiv.className = 'tornado-overlay';
+            document.body.appendChild(tornadoDiv);
+            
+            // Make elements swirl and fly
+            document.querySelectorAll('.disaster-card, .simulate-btn, .disaster-title').forEach(el => {
+                el.classList.add('tornado-swirl');
+            });
+            
+            // Create spinning tornado effect on canvas
+            const canvas = document.getElementById('effectCanvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const ctx = canvas.getContext('2d');
+            
+            let angle = 0;
+            const tornadoInterval = setInterval(() => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.beginPath();
+                for (let i = 0; i < 100; i++) {
+                    const r = (Math.sin(angle + i * 0.1) + 1) * 50;
+                    const x = canvas.width / 2 + Math.cos(angle + i * 0.3) * r;
+                    const y = canvas.height / 2 + Math.sin(angle + i * 0.3) * r;
+                    ctx.fillStyle = `rgba(100, 100, 100, ${Math.random() * 0.5})`;
+                    ctx.fillRect(x, y, 5, 5);
+                }
+                angle += 0.1;
+            }, 50);
+            
+            // Vibrate
+            if ("vibrate" in navigator) navigator.vibrate([100, 200, 100, 200]);
+            
+            // Reset after 5 seconds
+            setTimeout(() => {
+                clearInterval(tornadoInterval);
+                resetSimulation();
+                if ("vibrate" in navigator) navigator.vibrate(0);
+            }, 5000);
+        }
+
+        // ========== EVENT LISTENERS ==========
+        document.querySelectorAll('.simulate-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const disaster = this.getAttribute('data-disaster');
+                
+                switch(disaster) {
+                    case 'earthquake':
+                        earthquakeSimulation();
+                        break;
+                    case 'tsunami':
+                        tsunamiSimulation();
+                        break;
+                    case 'thunderstorm':
+                        thunderstormSimulation();
+                        break;
+                    case 'tornado':
+                        tornadoSimulation();
+                        break;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sustainable Development Dashboard</title>
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400|Orbitron:700,900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: radial-gradient(ellipse 80% 60% at 27% 13%, #191425 0%, #413164 65%, #181818 100%);
+      color: #e2eaff;
+      font-family: 'Montserrat', Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .spline-bg {
+      position: fixed; top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0; pointer-events: none;
+    }
+    .nav-title {
+      font-family: 'Orbitron', 'Montserrat', Arial, sans-serif;
+      font-weight: 900;
+      font-size: 2.75em;
+      letter-spacing: 2.8px;
+      color: #e2eaff;
+      -webkit-text-stroke: 1px #170033cc;
+      text-shadow: 0 2px 8px #2226, 0 1px 4px #2229;
+      transition: color 0.17s, background 0.17s, text-shadow 0.18s, filter 0.18s;
+    }
+    .nav-title:hover {
+      background: linear-gradient(84deg, #39f8ff 8%, #8e45ff 60%, #ff8cdd 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text; text-fill-color: transparent;
+      filter: brightness(1.09) drop-shadow(0 2px 22px #82f2f5cc);
+      text-shadow: 0 3px 32px #b5c0ff99, 0 6px 56px #fa40fa88, 0 2px 22px #5a77ff99;
+    }
+    .navbar {
+      background: transparent;
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2em;
+      align-items: center;
+      padding: .7em 2em .7em 2em;
+    }
+    .nav-menu {
+      display: flex;
+      gap: 2em;
+      background: transparent;
+    }
+    .nav-menu a {
+      font-family: 'Montserrat', Arial, sans-serif;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.2em;
+      padding: 0.5em 1.4em;
+      border-radius: 22px;
+      background: rgba(87, 24, 68, 0.33);
+      border: 2px solid rgba(226, 52, 156, 0.19);
+      box-shadow: 0 2px 18px #2cfaff22, 0 2px 8px #fae10033 inset;
+      text-decoration: none;
+      opacity: 0.97;
+      transition: color 0.16s, filter 0.15s, background 0.21s, transform 0.13s, box-shadow 0.18s;
+      position: relative; letter-spacing: 1px; font-style: italic;
+      text-shadow: 0 1px 10px #22d7ff88, 0 1px 0px #3fd7ff, 0 1.5px 0 #1a1a1a;
+    }
+    .nav-menu a:hover, .nav-menu a.active {
+      color: #fff;
+      background: linear-gradient(92deg, #6de3fc 15%, #fa5252 70%, #ad82ff 100%);
+      filter: brightness(1.13) drop-shadow(0 0 12px #7e63ffcc);
+      border-color: #ec1c24;
+      box-shadow: 0 2px 20px #fa525299, 0 0 4px #45e7ffcc;
+      transform: scale(1.08) rotate(-1deg);
+      text-shadow: 0 2px 12px #fa5252aa, 0 2px 10px #42b6ff99, 0 2px 6px #8be4fd;
+      animation: vibrate .12s;
+    }
+    @keyframes vibrate {
+      25% { transform: scale(1.08) rotate(-1deg) translate(-2px, 1px);}
+      50% { transform: scale(1.08) rotate(-1deg) translate(2px, -1px);}
+      75% { transform: scale(1.08) rotate(-1deg) translate(-2px, 1px);}
+    }
+    .hero {
+      text-align: center;
+      width: 100vw;
+      margin-top: 8vh;
+      padding: 2em;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-title {
+      font-size: 3em;
+      margin-bottom: .4em;
+      font-family: 'Montserrat', Arial, sans-serif;
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #ff89d2 10%, #84d0fc 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+      filter: drop-shadow(0 0 60px #6f72ff77);
+      text-shadow: 2px 4px 24px #afc8ff99, 0 2px 12px #ed56a366;
+      animation: pulseTitle 3s infinite alternate;
+    }
+    @keyframes pulseTitle {
+      0%   { filter: drop-shadow(0 0 60px #a0fffc66);}
+      100% { filter: drop-shadow(0 0 125px #fc6fffaa);}
+    }
+    .hero-desc {
+      font-size: 1.28em;
+      font-weight: 500;
+      background: rgba(38,26,61,0.39);
+      color: #fff;
+      max-width: 38em;
+      border-radius: 1.4em;
+      margin: 2em auto;
+      padding: 1.25em 1.4em 1em 1.4em;
+      box-shadow: 0 2px 42px -10px #bd6bf766, 0 4px 18px 0px #0c011966;
+      border: 1px solid rgba(233,72,255,0.21);
+      letter-spacing: .17px;
+      line-height: 1.44;
+    }
+    .hero-desc:hover {
+      background: linear-gradient(105deg,#ffccff22 0%,#b5ffff22 100%);
+      filter: brightness(1.13) drop-shadow(0 0 18px #fff2);
+      border-color: #76f8d5;
+    }
+
+    /* DISASTER EASTER EGG BUTTON */
+    .disaster-easter-btn {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+      border: none;
+      padding: 14px 32px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-family: 'Orbitron', 'Montserrat', sans-serif;
+      color: white;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 20px;
+      letter-spacing: 2px;
+      box-shadow: 0 0 20px rgba(255,75,43,0.5);
+      border: 1px solid rgba(255,255,255,0.3);
+      animation: disasterPulse 2s infinite alternate;
+    }
+    
+    @keyframes disasterPulse {
+      0% { transform: scale(1); box-shadow: 0 0 10px rgba(255,75,43,0.5); }
+      100% { transform: scale(1.05); box-shadow: 0 0 30px rgba(255,75,43,0.9); }
+    }
+    
+    .disaster-easter-btn:hover {
+      transform: scale(1.1);
+      filter: brightness(1.1);
+      animation: none;
+      box-shadow: 0 0 40px rgba(255,75,43,0.8);
+    }
+
+    @media (max-width: 700px) {
+      .navbar, .nav-menu   { flex-direction: column; gap: .7em; }
+      .nav-title           { font-size: 2em; }
+      .nav-menu a          { font-size: 1em; }
+      .hero-title          { font-size: 2em; }
+      .hero-desc           { font-size: 1em; }
+      .disaster-easter-btn { font-size: 0.9rem; padding: 10px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="spline-bg">
+    <iframe 
+      src="https://my.spline.design/motiontrails-lbCEzmkMLFWi49PyvY1S5rnz/" 
+      frameborder="0" 
+      width="100%" 
+      height="100%" 
+      allowfullscreen 
+      loading="lazy"
+      title="Spline 3D Animation"
+      style="border:none;width:100vw;height:100vh;">
+    ></iframe>
+  </div>
+  <div class="navbar">
+    <div class="nav-title">Sustainable Development Dashboard</div>
+    <nav class="nav-menu">
+      <a href="/population">Human Population</a>
+      <a href="/maps">Maps</a>
+      <a href="/sustainable">Sustainable Development</a>
+      <a href="/social">Social Issues</a>
+    </nav>
+  </div>
+  <section class="hero">
+    <div class="hero-title">Welcome!</div>
+    <div class="hero-desc">
+      Explore topics in <b style="color:#ffb07c;">sustainability</b>, <b style="color:#61dfff;">population</b>, <b style="color:#c374ff;">development</b>, maps, and <b style="color:#fe78a7;">social issues</b>.<br>
+      <span style="color:#c2e8ff;">Choose a category above to get insights, data, and visualizations.</span>
+    </div>
+    
+    <!-- DISASTER EASTER EGG BUTTON -->
+    <button class="disaster-easter-btn" id="disasterEasterBtn">
+      🌪️ TRY DISASTER SIMULATION 🌊
+    </button>
+  </section>
+  <script>
+    // Vibration effect on navbar and hero description
+    document.querySelectorAll('.nav-menu a, .hero-desc').forEach(function(el) {
+      el.addEventListener('mouseenter', function() {
+        if ("vibrate" in navigator) navigator.vibrate([32]);
+      });
+      el.addEventListener('focus', function() {
+        if ("vibrate" in navigator) navigator.vibrate([34]);
+      });
+    });
+
+    // DISASTER EASTER EGG BUTTON HANDLER
+    var disasterBtn = document.getElementById('disasterEasterBtn');
+    if (disasterBtn) {
+      disasterBtn.addEventListener('click', function() {
+        if ("vibrate" in navigator) navigator.vibrate([50, 100, 50]);
+        window.location.href = '/disasters';
+      });
+    }
+  </script>
+</body>
+</html>
